@@ -1,5 +1,9 @@
 #include "common.h"
 
+/*
+ * Reset every bullet slot when a new game starts.
+ * A slot is free when alive is 0.
+ */
 void initBullets(Game *g) {
     int i;
 
@@ -14,10 +18,16 @@ void initBullets(Game *g) {
     }
 }
 
+/*
+ * Fire one bullet from the player's current position.
+ * The first free array slot is used so the array needs no extra list.
+ */
 void fireBullet(Game *g) {
     int i;
 
-    if (g == 0 || g->gameOver) {
+    if (g == 0 || g->gameOver ||
+        g->player.x < 0 || g->player.x >= W ||
+        g->player.y <= 0 || g->player.y >= H) {
         return;
     }
 
@@ -31,6 +41,10 @@ void fireBullet(Game *g) {
     }
 }
 
+/*
+ * Bullets move upward by decreasing y.
+ * A bullet is removed as soon as it leaves the top of the map.
+ */
 void updateBullets(Game *g) {
     int i;
 
@@ -50,6 +64,10 @@ void updateBullets(Game *g) {
     }
 }
 
+/*
+ * Check bullet-enemy hits first, then check whether an enemy hit the player.
+ * Exact cell equality is enough because this game uses a character grid.
+ */
 void checkCollisions(Game *g) {
     int i;
     int j;

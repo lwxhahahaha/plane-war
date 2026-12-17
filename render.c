@@ -2,6 +2,10 @@
 #include <windows.h>
 #include "common.h"
 
+/*
+ * Convert the current game state to a character grid and print it.
+ * The cursor is moved to the top-left corner so each frame replaces the last.
+ */
 void drawGame(const Game *g) {
     char screen[H][W + 1];
     COORD home;
@@ -14,6 +18,7 @@ void drawGame(const Game *g) {
         return;
     }
 
+    /* Start with an empty map; every row keeps a '\0' for printf. */
     for (y = 0; y < H; y++) {
         for (x = 0; x < W; x++) {
             screen[y][x] = ' ';
@@ -21,6 +26,7 @@ void drawGame(const Game *g) {
         screen[y][W] = '\0';
     }
 
+    /* Draw enemies first so bullets and the player appear on top if overlapped. */
     for (i = 0; i < MAX_ENEMIES; i++) {
         if (g->enemies[i].alive &&
             g->enemies[i].x >= 0 && g->enemies[i].x < W &&
@@ -42,13 +48,18 @@ void drawGame(const Game *g) {
         screen[g->player.y][g->player.x] = 'P';
     }
 
+    /*
+     * The Windows console API lets us overwrite the previous frame.
+     * The bounds checks above prevent a bad coordinate from writing outside screen.
+     */
     home.X = 0;
     home.Y = 0;
     console = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (console != INVALID_HANDLE_VALUE) {
+    if (console != NULL && console != INVALID_HANDLE_VALUE) {
         SetConsoleCursorPosition(console, home);
     }
 
+    /* Print status first, followed by the fixed-size game map. */
     printf("Score: %-30d\n", g->score);
     for (y = 0; y < H; y++) {
         printf("%s\n", screen[y]);
